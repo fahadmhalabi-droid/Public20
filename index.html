@@ -1,255 +1,164 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  Calculator, 
-  Users, 
-  AlertTriangle, 
-  CheckCircle, 
-  TrendingUp, 
-  Briefcase, 
-  Info,
-  DollarSign,
-  UserPlus,
-  ArrowRightLeft,
-  ExternalLink
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مستشار التوطين الذكي 2026</title>
+    <!-- مكتبات التشغيل المباشرة -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background-color: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
 
-const SECTOR_DATA = [
-  { id: 1, name: "المهن الهندسية (46 مهنة)", rate: 30, minWage: 8000, minEmployees: 5, date: "30 يونيو 2026" },
-  { id: 2, name: "مهن المشتريات (12 مهنة)", rate: 70, minWage: 0, minEmployees: 3, date: "31 مايو 2026" },
-  { id: 3, name: "مهن التسويق (10 مهن)", rate: 60, minWage: 5500, minEmployees: 3, date: "19 أبريل 2026" },
-  { id: 4, name: "مهن المبيعات (8 مهن)", rate: 60, minWage: 0, minEmployees: 3, date: "19 أبريل 2026" },
-  { id: 5, name: "المهن الإدارية المساعدة (69 مهنة)", rate: 100, minWage: 0, minEmployees: 1, date: "5 أبريل 2026" },
-  { id: 6, name: "طب الأسنان - المرحلة الثانية", rate: 55, minWage: 9000, minEmployees: 3, date: "27 يناير 2026" },
-  { id: 7, name: "الصيدليات المجتمعية والمجمعات", rate: 35, minWage: 0, minEmployees: 5, date: "مطبق" },
-  { id: 8, name: "أنشطة الصيدلة في المستشفيات", rate: 65, minWage: 0, minEmployees: 5, date: "مطبق" },
-  { id: 9, name: "أنشطة الصيدلة الأخرى", rate: 55, minWage: 0, minEmployees: 5, date: "مطبق" },
-  { id: 10, name: "المهن المحاسبية", rate: 40, minWage: 0, minEmployees: 5, date: "مطبق" },
-];
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
 
-const App = () => {
-  const [selectedSectorId, setSelectedSectorId] = useState(SECTOR_DATA[1].id); // Default to Purchasing
-  const [saudiCount, setSaudiCount] = useState(5);
-  const [nonSaudiCount, setNonSaudiCount] = useState(10);
+        const SECTOR_DATA = [
+            { id: 1, name: "المهن الهندسية (46 مهنة)", rate: 30, minWage: 8000, minEmployees: 5, date: "30 يونيو 2026" },
+            { id: 2, name: "مهن المشتريات (12 مهنة)", rate: 70, minWage: 0, minEmployees: 3, date: "31 مايو 2026" },
+            { id: 3, name: "مهن التسويق (10 مهن)", rate: 60, minWage: 5500, minEmployees: 3, date: "19 أبريل 2026" },
+            { id: 4, name: "مهن المبيعات (8 مهن)", rate: 60, minWage: 0, minEmployees: 3, date: "19 أبريل 2026" },
+            { id: 5, name: "المهن الإدارية المساعدة (69 مهنة)", rate: 100, minWage: 0, minEmployees: 1, date: "5 أبريل 2026" },
+            { id: 6, name: "طب الأسنان - المرحلة الثانية", rate: 55, minWage: 9000, minEmployees: 3, date: "27 يناير 2026" },
+            { id: 7, name: "الصيدليات المجتمعية والمجمعات", rate: 35, minWage: 0, minEmployees: 5, date: "مطبق" },
+            { id: 8, name: "أنشطة الصيدلة في المستشفيات", rate: 65, minWage: 0, minEmployees: 5, date: "مطبق" },
+            { id: 9, name: "أنشطة الصيدلة الأخرى", rate: 55, minWage: 0, minEmployees: 5, date: "مطبق" },
+            { id: 10, name: "المهن المحاسبية", rate: 40, minWage: 0, minEmployees: 5, date: "مطبق" },
+        ];
 
-  const sector = useMemo(() => 
-    SECTOR_DATA.find(s => s.id === selectedSectorId), 
-  [selectedSectorId]);
+        const App = () => {
+            const [selectedSectorId, setSelectedSectorId] = useState(SECTOR_DATA[1].id);
+            const [saudiCount, setSaudiCount] = useState(5);
+            const [nonSaudiCount, setNonSaudiCount] = useState(10);
 
-  const totalEmployees = saudiCount + nonSaudiCount;
-  const currentRate = totalEmployees > 0 ? (saudiCount / totalEmployees) * 100 : 0;
-  
-  const allowedNonSaudiRatio = (100 - sector.rate) / 100;
-  
-  let requiredSaudis = 0;
-  if (sector.rate === 100) {
-    requiredSaudis = saudiCount + nonSaudiCount; 
-  } else {
-    const targetTotal = Math.ceil(nonSaudiCount / allowedNonSaudiRatio);
-    requiredSaudis = targetTotal - nonSaudiCount;
-  }
+            useEffect(() => {
+                lucide.createIcons();
+            }, [selectedSectorId, saudiCount, nonSaudiCount]);
 
-  const gap = Math.max(0, requiredSaudis - saudiCount);
-  const isCompliant = currentRate >= sector.rate;
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-8 font-sans" dir="rtl">
-      <div className="max-w-4xl mx-auto pb-10">
-        <header className="mb-8 text-center">
-          <div className="inline-flex p-3 bg-emerald-100 text-emerald-700 rounded-2xl mb-4">
-            <Calculator size={32} />
-          </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">مستشار التوطين الذكي 2026</h1>
-          <p className="text-slate-500 font-medium">حاسبة التخطيط للموارد البشرية وفقاً للقرارات الوزارية</p>
-        </header>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          
-          {/* Column 1: Inputs & Requirements */}
-          <div className="lg:col-span-1 space-y-4">
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-              <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-slate-700">
-                <Briefcase size={20} className="text-emerald-600" />
-                بيانات المنشأة
-              </h2>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">القطاع / المهنة</label>
-                  <select 
-                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all text-sm font-bold"
-                    value={selectedSectorId}
-                    onChange={(e) => setSelectedSectorId(Number(e.target.value))}
-                  >
-                    {SECTOR_DATA.map(s => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">عدد السعوديين</label>
-                  <input 
-                    type="number" 
-                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all font-bold text-center"
-                    value={saudiCount}
-                    onChange={(e) => setSaudiCount(Math.max(0, parseInt(e.target.value) || 0))}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">عدد غير السعوديين</label>
-                  <input 
-                    type="number" 
-                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all font-bold text-center"
-                    value={nonSaudiCount}
-                    onChange={(e) => setNonSaudiCount(Math.max(0, parseInt(e.target.value) || 0))}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-emerald-900 text-emerald-50 p-6 rounded-3xl shadow-lg relative overflow-hidden">
-              <h3 className="font-bold mb-4 flex items-center gap-2 relative z-10 text-sm">
-                <div className="bg-emerald-800 p-1 rounded">
-                    <Info size={14} />
-                </div>
-                اشتراطات القطاع
-              </h3>
-              <ul className="text-sm space-y-4 relative z-10">
-                <li className="flex justify-between items-center">
-                    <span className="opacity-80">نسبة التوطين:</span> 
-                    <span className="font-black text-2xl">{sector.rate}%</span>
-                </li>
-                <li className="flex justify-between items-center border-t border-emerald-800 pt-2 text-xs">
-                    <span className="opacity-80">الحد الأدنى للعمالة:</span> 
-                    <span className="font-bold">{sector.minEmployees} موظفين</span>
-                </li>
-                <li className="flex justify-between items-center border-t border-emerald-800 pt-2 text-xs">
-                    <span className="opacity-80">تاريخ التطبيق:</span>
-                    <span className="font-bold bg-white/10 px-2 py-1 rounded">{sector.date}</span>
-                </li>
-              </ul>
-              <div className="absolute -right-4 -bottom-4 opacity-5">
-                <TrendingUp size={120} />
-              </div>
-            </div>
-
-            {/* Link Holder */}
-            <div className="bg-slate-800 text-white p-5 rounded-3xl shadow-md border border-slate-700">
-              <p className="text-slate-400 text-[10px] mb-3 font-medium text-center">
-                للمزيد عن نظام العمل والموارد البشرية
-              </p>
-              <a 
-                href="https://mylinke.com/fhd20hm" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-3 rounded-2xl font-bold transition-all group border border-white/5"
-              >
-                اخوك فهد بن مبارك
-                <ExternalLink size={16} className="group-hover:translate-x-1 transition-transform opacity-70" />
-              </a>
-            </div>
-          </div>
-
-          {/* Column 2: Dashboard & Action Plan */}
-          <div className="lg:col-span-2 space-y-6">
+            const sector = useMemo(() => SECTOR_DATA.find(s => s.id === selectedSectorId), [selectedSectorId]);
+            const totalEmployees = saudiCount + nonSaudiCount;
+            const currentRate = totalEmployees > 0 ? (saudiCount / totalEmployees) * 100 : 0;
+            const allowedNonSaudiRatio = (100 - sector.rate) / 100;
             
-            <div className={`p-6 rounded-3xl border flex items-center gap-4 ${
-              isCompliant 
-                ? 'bg-emerald-50 border-emerald-100 text-emerald-800' 
-                : 'bg-rose-50 border-rose-100 text-rose-800'
-            }`}>
-              {isCompliant ? <CheckCircle size={40} className="shrink-0" /> : <AlertTriangle size={40} className="shrink-0" />}
-              <div>
-                <h3 className="text-xl font-bold">
-                  {isCompliant ? 'المنشأة ممتثلة حالياً' : 'المنشأة غير ممتثلة'}
-                </h3>
-                <p className="text-sm opacity-80">
-                  {isCompliant 
-                    ? 'لقد حققت النسبة المطلوبة وفقاً للمعايير المحدثة.' 
-                    : `نسبة التوطين الحالية ${currentRate.toFixed(1)}% وهي أقل من المستهدف (${sector.rate}%).`}
-                </p>
-              </div>
-            </div>
+            let requiredSaudis = 0;
+            if (sector.rate === 100) {
+                requiredSaudis = saudiCount + nonSaudiCount; 
+            } else {
+                const targetTotal = Math.ceil(nonSaudiCount / allowedNonSaudiRatio);
+                requiredSaudis = targetTotal - nonSaudiCount;
+            }
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm text-center">
-                <p className="text-slate-500 text-xs mb-1">النسبة الحالية</p>
-                <div className="flex flex-col items-center">
-                  <span className="text-4xl font-black text-slate-800">{currentRate.toFixed(1)}%</span>
-                  <span className={`text-[10px] font-bold mt-1 px-3 py-1 rounded-full ${isCompliant ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                    {isCompliant ? 'مكتمل ✅' : `ناقص ${(sector.rate - currentRate).toFixed(1)}% ❌`}
-                  </span>
-                </div>
-              </div>
+            const gap = Math.max(0, requiredSaudis - saudiCount);
+            const isCompliant = currentRate >= sector.rate;
 
-              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm text-center">
-                <p className="text-slate-500 text-xs mb-1">إجمالي الموظفين</p>
-                <div className="flex flex-col items-center">
-                  <span className="text-4xl font-black text-slate-800">{totalEmployees}</span>
-                  <div className="flex gap-2 mt-2 text-[10px] font-bold">
-                    <span className="bg-blue-50 text-blue-600 px-2 py-1 rounded-lg">سعودي: {saudiCount}</span>
-                    <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded-lg">أجنبي: {nonSaudiCount}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            return (
+                <div className="min-h-screen p-4 md:p-8">
+                    <div className="max-w-4xl mx-auto pb-10">
+                        <header className="mb-8 text-center">
+                            <div className="inline-flex p-3 bg-emerald-100 text-emerald-700 rounded-2xl mb-4 shadow-sm">
+                                <i data-lucide="calculator" className="w-8 h-8"></i>
+                            </div>
+                            <h1 className="text-3xl font-bold text-slate-800 mb-2">مستشار التوطين الذكي 2026</h1>
+                            <p className="text-slate-500 font-medium">حاسبة التخطيط للموارد البشرية وفقاً للقرارات الوزارية</p>
+                        </header>
 
-            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-              <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-800">
-                <UserPlus className="text-blue-600" size={24} />
-                خطة العمل المقترحة (لتحقيق التوازن)
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-6">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 font-bold text-sm">1</div>
-                    <div>
-                      <p className="font-bold text-slate-800 text-sm">العدد المستهدف للسعوديين</p>
-                      <p className="text-3xl font-black text-blue-700">{requiredSaudis}</p>
-                      <p className="text-[10px] text-slate-400 mt-1 italic leading-relaxed">
-                        * العدد المطلوب لتمثيل {sector.rate}% من المنشأة مع الإبقاء على {nonSaudiCount} أجانب.
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3 border-t border-slate-50 pt-4">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 font-bold text-sm">2</div>
-                    <div>
-                      <p className="font-bold text-slate-800 text-sm">فجوة التوظيف الحالية</p>
-                      {gap > 0 ? (
-                        <div>
-                          <p className="text-3xl font-black text-rose-600">{gap}</p>
-                          <p className="text-sm text-rose-500 font-bold">موظف سعودي يجب تعيينهم.</p>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                            <div className="lg:col-span-1 space-y-4">
+                                <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 font-bold">
+                                    <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-slate-700 underline">
+                                        <i data-lucide="briefcase" className="text-emerald-600 w-5 h-5"></i>
+                                        بيانات المنشأة
+                                    </h2>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-500 mb-1">القطاع / المهنة</label>
+                                            <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none text-sm font-bold cursor-pointer" value={selectedSectorId} onChange={(e) => setSelectedSectorId(Number(e.target.value))}>
+                                                {SECTOR_DATA.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-500 mb-1">عدد السعوديين</label>
+                                            <input type="number" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center" value={saudiCount} onChange={(e) => setSaudiCount(Math.max(0, parseInt(e.target.value) || 0))} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-500 mb-1">عدد غير السعوديين</label>
+                                            <input type="number" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center" value={nonSaudiCount} onChange={(e) => setNonSaudiCount(Math.max(0, parseInt(e.target.value) || 0))} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-emerald-900 text-emerald-50 p-6 rounded-3xl shadow-lg relative overflow-hidden">
+                                    <h3 className="font-bold mb-4 flex items-center gap-2 text-sm relative z-10"><i data-lucide="info" className="w-4 h-4"></i> اشتراطات القطاع</h3>
+                                    <ul className="text-sm space-y-4 relative z-10">
+                                        <li className="flex justify-between items-center"><span className="opacity-80">نسبة التوطين:</span> <span className="font-black text-2xl">{sector.rate}%</span></li>
+                                        <li className="flex justify-between items-center border-t border-emerald-800 pt-2"><span className="opacity-80 text-xs">الحد الأدنى للعمالة:</span> <span className="font-bold text-xs">{sector.minEmployees} موظفين</span></li>
+                                        <li className="flex justify-between items-center border-t border-emerald-800 pt-2"><span className="opacity-80 text-xs">تاريخ التطبيق:</span> <span className="font-bold bg-white/10 px-2 py-1 rounded text-xs">{sector.date}</span></li>
+                                    </ul>
+                                </div>
+
+                                <div className="bg-slate-800 text-white p-5 rounded-3xl shadow-md border border-slate-700 text-center">
+                                    <p className="text-slate-400 text-[10px] mb-3 font-medium uppercase">للمزيد عن نظام العمل والموارد البشرية</p>
+                                    <a href="https://mylinke.com/fhd20hm" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-3 rounded-2xl font-bold transition-all group">
+                                        اخوك فهد بن مبارك <i data-lucide="external-link" className="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-2 space-y-6">
+                                <div className={`p-6 rounded-3xl border flex items-center gap-4 ${isCompliant ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-rose-50 border-rose-100 text-rose-800'}`}>
+                                    <i data-lucide={isCompliant ? "check-circle" : "alert-triangle"} className="w-10 h-10 shrink-0"></i>
+                                    <div>
+                                        <h3 className="text-xl font-bold">{isCompliant ? 'المنشأة ممتثلة حالياً' : 'المنشأة غير ممتثلة'}</h3>
+                                        <p className="text-sm opacity-80">{isCompliant ? 'لقد حققت النسبة المطلوبة.' : `النسبة الحالية ${currentRate.toFixed(1)}% وهي أقل من ${sector.rate}%`}</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm text-center">
+                                        <p className="text-slate-500 text-xs mb-1">النسبة الحالية</p>
+                                        <span className="text-4xl font-black text-slate-800">{currentRate.toFixed(1)}%</span>
+                                    </div>
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm text-center">
+                                        <p className="text-slate-500 text-xs mb-1">إجمالي الموظفين</p>
+                                        <span className="text-4xl font-black text-slate-800">{totalEmployees}</span>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+                                    <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-800"><i data-lucide="user-plus" className="text-blue-600 w-6 h-6"></i> خطة العمل المقترحة</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        <div className="space-y-6 text-center md:text-right">
+                                            <div>
+                                                <p className="font-bold text-slate-500 text-xs">العدد المستهدف للسعوديين</p>
+                                                <p className="text-4xl font-black text-blue-700">{requiredSaudis}</p>
+                                            </div>
+                                            <div className="border-t border-slate-50 pt-4">
+                                                <p className="font-bold text-slate-500 text-xs">فجوة التوظيف الحالية</p>
+                                                <p className="text-4xl font-black text-rose-600">{gap}</p>
+                                            </div>
+                                        </div>
+                                        <div className="bg-slate-50 p-6 rounded-2xl border border-dashed border-slate-300 text-xs leading-relaxed text-slate-600">
+                                            بناءً على وجود {nonSaudiCount} أجانب، ولكي لا يتجاوزوا نسبة {100 - sector.rate}%، يجب أن يكون إجمالي الموظفين {requiredSaudis + nonSaudiCount}، مما يتطلب {requiredSaudis} سعوديين.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                      ) : (
-                        <p className="text-sm text-emerald-600 font-bold">لا توجد فجوة استراتيجية ✅</p>
-                      )}
                     </div>
-                  </div>
                 </div>
+            );
+        };
 
-                <div className="bg-slate-50 p-6 rounded-2xl border border-dashed border-slate-300">
-                  <h4 className="text-xs font-bold text-slate-600 mb-3 flex items-center gap-2">
-                    <ArrowRightLeft size={14} />
-                    لماذا هذه الأرقام؟
-                  </h4>
-                  <p className="text-[11px] leading-relaxed text-slate-600">
-                    بناءً على وجود <strong>{nonSaudiCount} موظف أجنبي</strong>، ولكي لا تتجاوز نسبتهم <strong>{100 - sector.rate}%</strong> من إجمالي القوى العاملة، يجب أن يرتفع إجمالي الموظفين إلى <strong>{requiredSaudis + nonSaudiCount}</strong>، مما يتطلب وجود <strong>{requiredSaudis}</strong> سعودياً على الأقل.
-                  </p>
-                  <div className="mt-4 p-3 bg-white rounded-xl text-[9px] text-slate-500 border border-slate-100 font-mono">
-                    الحسبة: ({nonSaudiCount} ÷ {((100 - sector.rate) / 100).toFixed(2)}) - {nonSaudiCount} = {requiredSaudis}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default App;
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
